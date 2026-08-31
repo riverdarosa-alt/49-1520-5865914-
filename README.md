@@ -317,3 +317,55 @@ lcgdict>
   <class name="edm::Wrapper<std::vector<edm::Ref<std::vector<trigger::EgammaObject>,trigger::EgammaObject,edm::refhelper::FindUsingAdvance<std::vector<trigger::EgammaObject>,trigger::EgammaObject> > > >"/>
 
 </lcgdict>
+#include <TInterpreter.h>
+#include <TFile.h>
+#include <TTree.h>
+#include <iostream>
+
+void write_tree(const char *datasetname, const char *filename)
+{
+    auto f = std::make_unique<TFile>(filename, "recreate");
+    auto t = std::make_unique<TTree>(datasetname, datasetname);
+
+    gInterpreter->ProcessLine("MyEvent myEvt{};");
+    std::unique_ptr<TInterpreterValue> v = gInterpreter->MakeInterpreterValue();
+    gInterpreter->Evaluate("myEvt", *v);
+    void *voidPtr = v->GetAsPointer();
+    t->Branch("evt", "MyEvent", &voidPtr);
+    t->Fill();
+    f->Write();
+}
+
+void read_tree(const char *datasetname, const char *filename)
+{
+    auto f = std::make_unique<TFile>(filename);
+    std::unique_ptr<TTree> t{f->Get<TTree>(datasetname)};
+
+    t->Print();
+    t->Scan();
+}
+
+void generate_class()
+{
+    gInterpreter->Declare(R"(
+        struct MyEvent{
+            int evtId{42};
+            std::vector<int> charge{1, -1, 1};
+            std::vector<float> pt{5, 10, 15};
+            std::vector<float> eta{0, 1, 2};
+            std::map<short, short> map{{1, 1}, {2, 2}, {3, 3}};
+        };
+        )");
+}
+
+int main()
+{
+    auto tree_name{"tree"};
+    auto tree_file{"tree.root"};
+    generate_class();
+
+    std::cout << "Storing TTree with TTree\n\n";
+    write_tree(tree_name, tree_file);
+    std::cout << "Reading TTree with TTree\n";
+    read_tree(tree_name, tree_file);
+}49 1520 5865914 
