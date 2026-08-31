@@ -47,14 +47,14 @@ DerivePointerAlignment: false
 DisableFormat:   false
 ExperimentalAutoDetectBinPacking: false
 ForEachMacros:   [ foreach, Q_FOREACH, BOOST_FOREACH ]
-IndentCaseLabels: true 
+IndentCaseLabels: false
 IndentWidth:     3
-IndentWrappedFunctionNames: true 
+IndentWrappedFunctionNames: false
 KeepEmptyLinesAtTheStartOfBlocks: true
 MacroBlockBegin: ''
 MacroBlockEnd:   ''
 MaxEmptyLinesToKeep: 1
-NamespaceIndentation: on
+NamespaceIndentation: None
 ObjCBlockIndentWidth: 3
 ObjCSpaceAfterProperty: false
 ObjCSpaceBeforeProtocolList: true
